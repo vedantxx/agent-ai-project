@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls -la .venv)",
+      "Bash(ls -la venv)",
+      "Bash(ls -la .env)",
+      "Bash(.venv/bin/pip list *)"
+    ]
+  }
+}
