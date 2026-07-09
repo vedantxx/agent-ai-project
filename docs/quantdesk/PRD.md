@@ -110,6 +110,13 @@ Acceptance criteria:
 
 ---
 
+### User-story grill decisions (grill session 3, 2026-07-09)
+
+- **Rejection flow (Q1=B)**: reject requires structured reason (too concentrated / wrong sector mix / too volatile / other free-text). Regeneration explicitly honors the reason and shows what changed; max 3 regenerations per slot per day (LLM cost + forces policy edit over infinite rerolls). Accumulated rejection reasons persist as portfolio-level constraints, visible in UI, and double as eval data.
+- **Policy versioning (Q2=A)**: Investment Policy edits create immutable versions; each portfolio pins the version it was generated under (`policy_version_id`) and its loop trades under that pin. UI badge when pinned ≠ current; migration = per-portfolio regeneration offer. Never forced rebuild, never hybrid old/new behavior.
+- **Notifications (Q3)**: MVP = in-app only (bell, red banner on affected portfolio card, morning-briefing modal on next login). Email (Resend/SES) = Phase D flag alongside deployment. Rationale: protective actions are autonomous — notification is informational; consequence of late awareness on paper money = zero.
+- **Market-closed first run (Q4=A, Ved's call over recommendation)**: portfolio generation BLOCKED while market closed — "come back at open" state with countdown. Accepted consequences (documented deliberately): no weekend/evening demos of generation flow, README screenshots only capturable during market hours. Dashboard for existing portfolios still viewable when closed.
+
 ## 5. Detailed Requirements
 
 ### 5.1 Universe
