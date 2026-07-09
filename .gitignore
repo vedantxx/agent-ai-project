@@ -6,3 +6,5 @@ __pycache__/
 .claude/skills/gstack/
 .tokensave
 .DS_Store
+quantdesk/worker/.venv/
+quantdesk/worker/cache/

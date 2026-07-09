@@ -1,0 +1,16 @@
+# Not wired up in Phase A. Reserved for a future phase where PortfolioState
+# and the trade log get persisted instead of living only in-process.
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: quantdesk
+      POSTGRES_USER: quant
+      POSTGRES_PASSWORD: quantdev
+    volumes:
+      - quantdesk_pgdata:/var/lib/postgresql/data
+
+volumes:
+  quantdesk_pgdata:
