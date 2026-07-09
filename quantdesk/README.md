@@ -91,3 +91,10 @@ risk-adjusted measure** — more volatility, deeper drawdown for +26bps. The
 ~37% win rate is normal for momentum systems (many small losses, fewer larger
 wins). These numbers are the baseline Phase B+ iterates against, not a claim
 of alpha.
+
+![Equity curve — strategy vs SPY](worker/output/equity_curve.png)
+
+The curve tells the honest story better than the table: the strategy led for
+most of the window (peak ~$116k mid-June) and gave the lead back in the final
+week — momentum systems bleed in choppy tape. Chart regenerates on every
+`run_phase_a.py` run.

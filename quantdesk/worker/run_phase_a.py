@@ -118,6 +118,12 @@ def main() -> int:
     print()
     print(format_comparison_table(result["metrics"], result["benchmark_metrics"]))
 
+    from chart import save_equity_chart
+    chart_path = save_equity_chart(
+        equity, result.get("benchmark_equity"), Path(__file__).parent / "output" / "equity_curve.png"
+    )
+    print(f"\n  Equity chart: {chart_path}")
+
     print("\nPHASE A PROOF: PASS")
     return 0
 
