@@ -171,6 +171,13 @@ Acceptance criteria:
 
 **LLM failure: graceful degradation with staleness budget.** Trading loop uses last-known fundamental scores; every score carries its timestamp, shown in UI ("scored 6d ago"). Past 14 days staleness a name drops to ineligible individually. LLM outage = logged event + scheduled retry, never a fund halt.
 
+**Tech stack (grill session 4, 2026-07-09):**
+- **Database: Postgres via Docker Compose from day one** (image `pgvector/pgvector:pg17`) — matches Phase D deploy target (Neon), no mid-project migration, native concurrent web+worker access
+- **Vector store: pgvector extension, same database** — filing chunks + embeddings (`sentence-transformers`, local, free) as regular tables; SQL joins between chunks and holdings ("chunks WHERE ticker held") that standalone vector DBs can't do
+- **Schema ownership: Python/Alembic owns ALL migrations** ("schema ownership follows write ownership" — worker writes 90% of tables); Next.js uses Drizzle introspection mode, generates TS types, never migrates. NextAuth tables folded into Alembic once.
+- **LLM: Groq free tier (llama-3.3-70b) for build**, provider behind env var (project 1 pattern) — swap to Claude API for demo polish if fundamental scores read shallow. Known gotcha: 12K TPM, pace the weekly scoring batch.
+- **Backtest: custom loop (~200 lines), backtest/live parity** — the same `decide(bars, state) -> orders` function runs in backtest and live worker, only the data feed differs. Walk-forward via scikit-learn `TimeSeriesSplit`. vectorbt/backtrader rejected: logic duplication = parity drift.
+
 **Carried from v1:**
 - LangGraph orchestration for agent stages (Data → Research → Portfolio → Execution → Report), each stage's output persisted
 - Feature flag: rotation loop "recommend-only" mode (approval queue) — phase 2 human-gate option
