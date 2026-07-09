@@ -150,12 +150,23 @@ Acceptance criteria:
 
 ---
 
-## 7. Technical Considerations
+## 7. Technical Considerations — System Design (grill session 2, 2026-07-09)
 
-- Loop: server-side scheduler (cron/queue), NOT client-driven; UI subscribes via polling/SSE
-- Signal snapshots stored per cycle → reproducibility + future eval harness
+**Process topology: web + worker.** Two processes: (1) Next.js app — UI + auth only; (2) Python worker — data fetch, signals, ML classifier, LLM agents, rotations. They never call each other; both read/write the same Postgres (shared source of truth). Worker builds first as CLI (Phase A), UI reads its tables later.
+
+**Stateless cycles.** Worker RAM holds nothing between cycles. Each 5-min cycle: read full state from Postgres → pure computation → write → exit. Crash/restart-safe (laptop sleep tolerated), every cycle reproducible from stored inputs, trigger mechanism trivial (`while True: cycle(); sleep(300)` or APScheduler — nothing precious lives in the process).
+
+**One atomic transaction per cycle.** All writes of a cycle (rotations, cash, weights, logs, state) commit as a single Postgres transaction. Crash before commit = DB untouched, cycle reruns next tick. Half-applied rotations (sold X, never bought Y) impossible by construction.
+
+**Data model: event log + now-tables.** Append-only, never-edited event tables = truth: `signals`, `rotations`, `protective_events`, `portfolio_snapshots`. Mutable `holdings` = derived read cache. Current state rebuildable by replaying events. UI mapping (Ved's call): Dashboard shows the "now" table; separate **History tab** in sidebar surfaces the event log.
+
+**UI freshness: polling for MVP.** Browser re-fetches every 30–60s — data heartbeat is 5 min, realtime transport unjustified. SSE upgrade = Phase D demo polish, feature-flagged.
+
+**LLM failure: graceful degradation with staleness budget.** Trading loop uses last-known fundamental scores; every score carries its timestamp, shown in UI ("scored 6d ago"). Past 14 days staleness a name drops to ineligible individually. LLM outage = logged event + scheduled retry, never a fund halt.
+
+**Carried from v1:**
 - LangGraph orchestration for agent stages (Data → Research → Portfolio → Execution → Report), each stage's output persisted
-- Feature flag: rotation loop can run in "recommend-only" mode (queue approval) — phase 2 human-gate option
+- Feature flag: rotation loop "recommend-only" mode (approval queue) — phase 2 human-gate option
 - Disclaimers as shared layout component, cannot be omitted per-page
 
 ---
