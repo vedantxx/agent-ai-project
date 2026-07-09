@@ -189,3 +189,63 @@ eval: RAG pipeline scores 0.82 context relevance on 20-query benchmark
 - Run `python tools.py` after any change to tools.py to verify all 6 tools still pass
 - Keep `.env` keys out of any committed files
 - Each new phase gets a commit with a descriptive message following the convention above
+
+## gstack
+
+[gstack](https://github.com/garrytan/gstack) (v1.58.5) is available at `.claude/skills/gstack/` (vendored, gitignored; prefer the global `~/.claude/skills/gstack` install when present). Use the `/browse` skill from gstack for all web browsing; never use `mcp__claude-in-chrome__*` tools.
+
+Available skills: `/office-hours`, `/plan-ceo-review`, `/plan-eng-review`, `/plan-design-review`, `/design-consultation`, `/design-shotgun`, `/design-html`, `/review`, `/ship`, `/land-and-deploy`, `/canary`, `/benchmark`, `/browse`, `/connect-chrome`, `/qa`, `/qa-only`, `/design-review`, `/setup-browser-cookies`, `/setup-deploy`, `/setup-gbrain`, `/retro`, `/investigate`, `/document-release`, `/document-generate`, `/codex`, `/cso`, `/autoplan`, `/plan-devex-review`, `/devex-review`, `/careful`, `/freeze`, `/guard`, `/unfreeze`, `/gstack-upgrade`, `/learn`.
+
+Suggested workflow for this project: `/plan-ceo-review` on each roadmap phase → `/autoplan` → implement → `/review` → `/qa` on the Streamlit app → `/ship`. Run `/cso` before the repo goes public.
+
+## Knowledge graph — code + business
+
+Two layers map to this project's graph:
+
+- **Code layer** — GitNexus (below), 80 symbols / 109 relationships / 6 flows indexed. Also `mcp__tokensave__*` (via headroom) as second code-graph MCP: `tokensave_context` for natural-language symbol search, `tokensave_search` for exact lookup. Read-only discovery tools safe parallel; edit/session tools mutate state.
+- **Business layer** — PENDING. Ved to share finance domain knowledge (metrics, credit tiers, DCF assumptions, entity relationships — company/sector/competitor). Once shared: map into GitNexus graph or a parallel `networkx` graph (see Phase 4 roadmap below) so agent reasoning has both "how code works" and "what the numbers mean" in one queryable structure. Update this section with actual mapping once source data lands.
+
+<!-- gitnexus:start -->
+# GitNexus — Code Intelligence
+
+This project is indexed by GitNexus as **agent-ai-project** (80 symbols, 109 relationships, 6 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
+
+> Index stale? Run `node .gitnexus/run.cjs analyze` from the project root — it auto-selects an available runner. No `.gitnexus/run.cjs` yet? `npx gitnexus analyze` (npm 11 crash → `npm i -g gitnexus`; #1939).
+
+## Always Do
+
+- **MUST run impact analysis before editing any symbol.** Before modifying a function, class, or method, run `impact({target: "symbolName", direction: "upstream"})` and report the blast radius (direct callers, affected processes, risk level) to the user.
+- **MUST run `detect_changes()` before committing** to verify your changes only affect expected symbols and execution flows. For regression review, compare against the default branch: `detect_changes({scope: "compare", base_ref: "main"})`.
+- **MUST warn the user** if impact analysis returns HIGH or CRITICAL risk before proceeding with edits.
+- When exploring unfamiliar code, use `query({search_query: "concept"})` to find execution flows instead of grepping. It returns process-grouped results ranked by relevance.
+- When you need full context on a specific symbol — callers, callees, which execution flows it participates in — use `context({name: "symbolName"})`.
+- For security review, `explain({target: "fileOrSymbol"})` lists taint findings (source→sink flows; needs `analyze --pdg`).
+
+## Never Do
+
+- NEVER edit a function, class, or method without first running `impact` on it.
+- NEVER ignore HIGH or CRITICAL risk warnings from impact analysis.
+- NEVER rename symbols with find-and-replace — use `rename` which understands the call graph.
+- NEVER commit changes without running `detect_changes()` to check affected scope.
+
+## Resources
+
+| Resource | Use for |
+|----------|---------|
+| `gitnexus://repo/agent-ai-project/context` | Codebase overview, check index freshness |
+| `gitnexus://repo/agent-ai-project/clusters` | All functional areas |
+| `gitnexus://repo/agent-ai-project/processes` | All execution flows |
+| `gitnexus://repo/agent-ai-project/process/{name}` | Step-by-step execution trace |
+
+## CLI
+
+| Task | Read this skill file |
+|------|---------------------|
+| Understand architecture / "How does X work?" | `.claude/skills/gitnexus/gitnexus-exploring/SKILL.md` |
+| Blast radius / "What breaks if I change X?" | `.claude/skills/gitnexus/gitnexus-impact-analysis/SKILL.md` |
+| Trace bugs / "Why is X failing?" | `.claude/skills/gitnexus/gitnexus-debugging/SKILL.md` |
+| Rename / extract / split / refactor | `.claude/skills/gitnexus/gitnexus-refactoring/SKILL.md` |
+| Tools, resources, schema reference | `.claude/skills/gitnexus/gitnexus-guide/SKILL.md` |
+| Index, status, clean, wiki CLI commands | `.claude/skills/gitnexus/gitnexus-cli/SKILL.md` |
+
+<!-- gitnexus:end -->

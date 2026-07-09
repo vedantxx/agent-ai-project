@@ -4,7 +4,21 @@
       "Bash(ls -la .venv)",
       "Bash(ls -la venv)",
       "Bash(ls -la .env)",
-      "Bash(.venv/bin/pip list *)"
+      "Bash(.venv/bin/pip list *)",
+      "Bash(claude plugin *)",
+      "Read(//Users/vedantapplemac/.claude/plugins/**)",
+      "Workflow(code-review)",
+      "WebFetch(domain:chatgpt.com)",
+      "Skill(gstack)",
+      "Skill(gstack:*)"
     ]
+  },
+  "enabledMcpjsonServers": [
+    "qmd"
+  ],
+  "enabledPlugins": {
+    "context7@claude-plugins-official": true,
+    "vercel@claude-plugins-official": true,
+    "github@claude-plugins-official": true
   }
 }
